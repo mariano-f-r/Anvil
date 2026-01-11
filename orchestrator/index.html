@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<title>POST JSON Sender</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			max-width: 800px;
+			margin: 2rem auto;
+			padding: 0 1rem;
+		}
+
+		label {
+			font-weight: bold;
+			display: block;
+			margin-top: 1rem;
+		}
+
+		input,
+		textarea,
+		button {
+			width: 100%;
+			margin-top: 0.5rem;
+			padding: 0.5rem;
+			font-size: 1rem;
+		}
+
+		textarea {
+			min-height: 200px;
+			font-family: monospace;
+		}
+
+		pre {
+			background: #f4f4f4;
+			padding: 1rem;
+			white-space: pre-wrap;
+			word-break: break-word;
+		}
+	</style>
+</head>
+
+<body>
+	<h1>Send JSON via POST</h1>
+
+	<form id="postForm">
+		<label for="url">POST URL / Path</label>
+		<input type="text" id="url" placeholder="https://example.com/api/data or /api/data" required />
+
+		<label for="json">JSON Body</label>
+		<textarea id="json" placeholder='{"key": "value"}' required></textarea>
+
+		<button type="submit">Send POST Request</button>
+	</form>
+
+	<h2>Response</h2>
+	<pre id="response">(no response yet)</pre>
+
+	<script>
+		document.getElementById("postForm").addEventListener("submit", async (e) => {
+			e.preventDefault();
+
+			const url = document.getElementById("url").value;
+			const jsonText = document.getElementById("json").value;
+			const responseEl = document.getElementById("response");
+
+			try {
+				const jsonData = JSON.parse(jsonText);
+
+				const res = await fetch(url, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify(jsonData)
+				});
+
+				const text = await res.text();
+
+				responseEl.textContent =
+					`Status: ${res.status}\n\n` + text;
+			} catch (err) {
+				responseEl.textContent = "Error:\n" + err.message;
+			}
+		});
+	</script>
+</body>
+
+</html>
